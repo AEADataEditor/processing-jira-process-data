@@ -29,7 +29,7 @@
 "received","An indicator for whether the issue is just created and has not been assigned to a replicator yet."
 "Resolution","Resolution associated with a ticket at the end of the reproducibility check."
 "Release.Notes.PUBLIC","Occasionally manually entered notes by the Data Editor"
-"Software.used","Manually coded software used in the replication package"
 "Status","Status associated with a ticket at any point in time. The schema for these has changed over time. "
 "ticket","The tracking number within the system. Project specific. Sequentially assigned upon receipt."
 "Update.type","Who initiated the need to update the replication package"
+"Linked.Issues","Links to other tickets, as Type:direction:ticket (e.g. Revision:out:AEAREP-123 = is a revision of AEAREP-123)"

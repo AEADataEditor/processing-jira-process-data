@@ -21,7 +21,7 @@ knitr::opts_chunk$set(echo = TRUE)
 source(here::here("global-libraries.R"), echo = TRUE)
 source(here::here("programs", "config.R"), echo = TRUE)
 
-VERSION <- "V7"
+VERSION <- "V8"
 YEAR <- "2026"
 ICPSR_PROJECT <- "117876"
 ICPSR_DOI <- paste0("https://doi.org/10.3886/E", ICPSR_PROJECT, VERSION)
@@ -87,6 +87,15 @@ We subset the raw data to variables of interest, and substitute random numbers f
 
 ```{r anonymize, echo = TRUE, eval = TRUE, warning=FALSE}
 source(file.path(programs,"02_jira_anonymize.R"),echo=TRUE)
+```
+
+### Software used
+
+Software used in replication packages is not part of the anonymized process data: combined with it, software combinations could re-identify deposits. `08_software_anon.R` writes a separate file, `data/anon/software.anon.RDS`, with one row per manuscript and report year (report year, checkbox values, normalized free-text values; earlier report years from `07_software_history.py`, which queries the current values, since the field was backfilled) and no link to tickets, manuscripts, journals or dates.
+
+```{r software, echo = TRUE, eval = FALSE, warning=FALSE}
+# python3 07_software_history.py   (earlier report years; JIRA credentials)
+source(file.path(programs,"08_software_anon.R"),echo=TRUE)
 ```
 
 ### Publishing data
@@ -180,7 +189,11 @@ The code was last run successfully on GitHub Codespaces on a 2-core machine with
 - 01_download_issues.py: Extracts raw process data from Jira using API
 - 02_jira_anonymize.R: Subsets the raw data to variables of interest, and substitute random numbers for sensitive strings
 - 03_lab_members.R: Outputs list of lab members active at some point during extracted period
-- 04_repositories.R: Tabulates the repositories (by DOI prefix) used for deposits of completed cases
+- 04_repositories.R: Tabulates the repositories (by DOI prefix) used for deposits of completed cases; also writes `data/anon/deposits.anon.{RDS,csv}`, manuscripts of the report year by repository of the primary deposit (most recent ticket; openICPSR, World Bank, Zenodo, Harvard Dataverse, Other; counts only), and the confidential list `data/confidential/deposits_non_openicpsr.csv`
+- 05_sanity_checks.R: Lists manuscripts processed and cases with fields missing for the annual report (output confidential)
+- 06_jira_sanity_filters.py: Creates private Jira filters for reviewing the cases flagged by 05_sanity_checks.R
+- 07_software_history.py: Queries the current "Software used" values for earlier report years (the field was backfilled), output confidential
+- 08_software_anon.R: Writes `data/anon/software.anon.{RDS,csv}`, the software used in replication packages (JIRA "Software used" checkboxes and "Software used (other)" free text, normalized), one row per manuscript, without any identifier, journal or date, so that it cannot be linked to `jira.anon.RDS` (software is not part of that file, to avoid re-identification of deposits)
 - 10_jira_anon_publish.R: Does final cleaning and matching and writes out the anonymized file
 - 99_push_box.R: Uploads extracted data to secure Box folder
 - 99_render_README.R: Renders Rmd README file

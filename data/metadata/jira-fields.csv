@@ -89,7 +89,8 @@ Entry questionnaire,customfield_10034,False
 Working location of the data,customfield_10035,False
 Reason for non-accessibility of data,customfield_10036,True
 Report URL,customfield_10037,False
-Software used,customfield_10028,True
+Software used,customfield_10553,True
+Software used (other),customfield_10554,True
 Resolved,resolutiondate,True
 Work Ratio,workratio,False
 Watchers,watches,False
@@ -149,3 +150,4 @@ MainFile,customfield_10118,True
 Sentiment,customfield_10119,False
 Due date,duedate,False
 Comment,comment,False
+Exclude from report,customfield_10589,True

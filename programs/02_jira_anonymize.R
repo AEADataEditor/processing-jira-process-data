@@ -32,6 +32,8 @@ if ( process_raw == TRUE ) {
   jira.conf.raw <- read.csv(file.path(jiraconf,exportfile), stringsAsFactors = FALSE) %>%
     # the first field name can be iffy. It is the Key (sic)...
     rename(ticket=Key) %>%
+    # "Software used (other)" (customfield_10554, free text) is read as Software.used..other.
+    rename(any_of(c(Software.used.other = "Software.used..other."))) %>%
     mutate(mc_number = sub('\\..*', '', Manuscript.Central.identifier))  %>%
     # Some corrections
     mutate(mc_number = case_when(
@@ -50,6 +52,17 @@ if ( process_raw == TRUE ) {
     filter(date_created >= firstday & date_created <= lastday) %>%
     # Only get tickets for the main project
     filter(str_detect(ticket,"AEAREP"))
+
+  # Tickets flagged "Exclude from report" = Yes in JIRA (customfield_10589) are dropped,
+  # based on their current (most recent) value. 01_download_issues.py already skips them;
+  # this guards against extracts made before the field existed or was set.
+  if ("Exclude.from.report" %in% names(jira.conf.raw)) {
+    excluded <- jira.conf.raw %>%
+      group_by(ticket) %>% slice(1) %>% ungroup() %>%
+      filter(grepl("Yes", Exclude.from.report)) %>% distinct(ticket)
+    message("Tickets excluded from report (Exclude from report = Yes): ", nrow(excluded))
+    jira.conf.raw <- jira.conf.raw %>% anti_join(excluded, by = "ticket")
+  }
   
   # We need to remove all sub-tasks of AEAREP-1407
 placeholders <- jira.conf.raw %>% filter(ticket =="AEAREP-1407") %>%
@@ -144,12 +157,30 @@ jira.conf.subtask <- jira.conf.all %>%
   select(ticket = subtask) %>%
   distinct()
 
+# Tickets without an MC number are dropped, EXCEPT post-publication updates and contacts
+# (MCStatus "Update" or "Contact only" at any point): these are kept, and only contribute to the
+# count of updates / contacts received in the report (2026-12 decision).
+nomc.keep <- jira.conf.all %>%
+  filter(is.na(mc_number_anon), grepl("Update|Contact only", MCStatus)) %>%
+  distinct(ticket) %>% pull(ticket)
+message("Tickets without MC number kept (Update / Contact only): ", length(nomc.keep))
+
 jira.conf.plus <- jira.conf.all %>%
-  filter(!is.na(mc_number_anon)) %>%
+  filter(!is.na(mc_number_anon) | ticket %in% nomc.keep) %>%
   anti_join(jira.conf.subtask) %>%
   select(all_of(public_names),all_of(extra_conf))
 
-  
+# Software used: NOT in the public file (software combinations could re-identify deposits when
+# linked to process data). Saved separately (confidential); 08_software_anon.R builds an
+# anonymous file with no link to tickets or manuscripts.
+saveRDS(jira.conf.all %>%
+          filter(!is.na(mc_number_anon)) %>%
+          anti_join(jira.conf.subtask, by = "ticket") %>%
+          select(ticket, mc_number, Journal, MCStatus, Status, date_created, As.Of.Date,
+                 any_of(c("Software.used", "Software.used.other"))),
+        file = software.conf.rds)
+
+
   # save anonymized and confidential data
   message("=============================================")
   message("Saving anonymized and confidential JIRA data.")

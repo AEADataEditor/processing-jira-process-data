@@ -1,7 +1,7 @@
 
-R version 4.2.3 (2023-03-15) -- "Shortstop Beagle"
-Copyright (C) 2023 The R Foundation for Statistical Computing
-Platform: x86_64-pc-linux-gnu (64-bit)
+R version 4.6.2 (2026-10-29) -- "Diversified Portfolio"
+Copyright (C) 2026 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu
 
 R is free software and comes with ABSOLUTELY NO WARRANTY.
 You are welcome to redistribute it under certain conditions.
@@ -30,11 +30,11 @@ Type 'q()' to quit R.
 
 > download_raw <- TRUE
 
-> extractday <- "2025-12-07"
+> extractday <- "2026-12-09"
 
-> firstday <- "2024-12-01"
+> firstday <- "2025-12-01"
 
-> lastday <- "2025-11-30"
+> lastday <- "2026-11-30"
 
 > basepath <- here::here()
 
@@ -90,13 +90,29 @@ Type 'q()' to quit R.
 
 > jira.anon.csv <- file.path(jiraanon, paste0(jira.anon.base, 
 +     ".csv"))
+
+> software.conf.rds <- file.path(jiraconf, "software.conf.RDS")
+
+> software.history.csv <- file.path(jiraconf, "software_history_conf.csv")
+
+> software.anon.base <- "software.anon"
+
+> software.anon.rds <- file.path(jiraanon, paste0(software.anon.base, 
++     ".RDS"))
+
+> software.anon.csv <- file.path(jiraanon, paste0(software.anon.base, 
++     ".csv"))
+
+> deposits.anon.rds <- file.path(jiraanon, "deposits.anon.RDS")
+
+> deposits.anon.csv <- file.path(jiraanon, "deposits.anon.csv")
 > if ( file.exists(here::here("programs","confidential-config.R"))) {
 +   source(here::here("programs","confidential-config.R"))
 +   # if not sourced, randomness will ensue
 + }
 > source(here::here("global-libraries.R"),echo=TRUE)
 
-> ppm.date <- "2023-11-01"
+> ppm.date <- "2026-11-20"
 
 > options(repos = paste0("https://packagemanager.posit.co/cran/", 
 +     ppm.date, "/"))
@@ -133,13 +149,13 @@ Loading required package: tidyr
 Loading required package: knitr
 Loading required package: readr
 Loading required package: here
-here() starts at /home/rstudio/processing-jira-process-data
+here() starts at /home/rstudio
 Loading required package: splitstackshape
 Loading required package: boxr
 boxr: see `vignette("boxr")` on how to authorize to your Box account.
 Loading required package: jose
 Loading required package: openssl
-Linking to: OpenSSL 3.0.2 15 Mar 2022
+Linking to: OpenSSL 3.5.5 27 Jan 2026
 Loading required package: rmarkdown
 Loading required package: skimr
 Loading required package: tidylog
@@ -149,7 +165,8 @@ Attaching package: ‘tidylog’
 The following objects are masked from ‘package:tidyr’:
 
     drop_na, fill, gather, pivot_longer, pivot_wider, replace_na,
-    spread, uncount
+    separate_wider_delim, separate_wider_position,
+    separate_wider_regex, spread, uncount
 
 The following objects are masked from ‘package:dplyr’:
 
@@ -179,8 +196,8 @@ The following object is masked from ‘package:stats’:
 > repo.conf.plus <- readRDS(jira.conf.plus.rds) %>%
 +   filter(Status == "Done" & RepositoryDOI != "") %>%
 +   select(RepositoryDOI,ticket,Status,As.Of.Date)
-filter: removed 24,987 rows (97%), 649 rows remaining
-select: dropped 34 variables (Agreement.signed, assignee_anon, Computing.Environment, DataAccessReplicationTeam, DataAnonymous, …)
+filter: removed 24,038 rows (98%), 566 rows remaining
+select: dropped 35 variables (Agreement.signed, assignee_anon, Changed.Fields, Computing.Environment, DataAccessReplicationTeam, …)
 >   
 > repo.distinct <- repo.conf.plus %>%
 +   # keep the latest by As.Of.Date
@@ -190,8 +207,8 @@ select: dropped 34 variables (Agreement.signed, assignee_anon, Computing.Environ
 +   ungroup() %>%
 +   distinct(RepositoryDOI,ticket)
 group_by: one grouping variable (ticket)
-slice_head (grouped): removed 314 rows (48%), 335 rows remaining
-ungroup: no grouping variables
+slice_head (grouped): removed 289 rows (51%), 277 rows remaining (removed 0 groups, 277 groups remaining)
+ungroup: no grouping variables remain
 distinct: no rows removed
 > 
 > # Check if there are duplicates for same ticket - should not be
@@ -209,7 +226,7 @@ filter (grouped): removed all rows (100%)
 > 
 > repo.distinct.anon <- repo.distinct %>%
 +   distinct(RepositoryDOI)
-distinct: removed 22 rows (7%), 313 rows remaining
+distinct: removed 14 rows (5%), 263 rows remaining
 > 
 > # While this is only the public Repository DOI, it is still
 > # for some as-of-yet unpublished cases, since we have not filtered for history here. For now, we keep this private.
@@ -219,38 +236,111 @@ distinct: removed 22 rows (7%), 313 rows remaining
 +   # strip out the doi.org part, keep the prefix
 +   mutate(DOI = str_remove(RepositoryDOI,"^https://doi.org/")) %>%
 +   separate(DOI, into=c("doi_prefix","doi_suffix"), sep="/", extra="merge") 
-mutate: new variable 'DOI' (character) with 313 unique values and 0% NA
+mutate: new variable 'DOI' (character) with 263 unique values and 0% NA
 > 
 > repo.use.table <- repo.use %>%
 +   group_by(doi_prefix) %>%
 +   mutate(usage_count = n()) 
 group_by: one grouping variable (doi_prefix)
-mutate (grouped): new variable 'usage_count' (integer) with 3 unique values and 0% NA
+mutate (grouped): new variable 'usage_count' (integer) with 2 unique values and 0% NA
 > 
 > # List DOIs for those not at openICPSR
 > repo.use.table %>% 
 +   filter(doi_prefix != "10.3886")
-filter (grouped): removed 309 rows (99%), 4 rows remaining
-# A tibble: 4 × 4
-# Groups:   doi_prefix [3]
-  RepositoryDOI                           doi_prefix doi_suffix      usage_count
-  <chr>                                   <chr>      <chr>                 <int>
-1 https://doi.org/10.60572/6hva-fr94      10.60572   6hva-fr94                 1
-2 https://doi.org/10.5281/zenodo.15230440 10.5281    zenodo.15230440           1
-3 https://doi.org/10.7910/DVN/AQHDD6      10.7910    DVN/AQHDD6                2
-4 https://doi.org/10.7910/DVN/GRIU8D      10.7910    DVN/GRIU8D                2
+filter (grouped): removed 261 rows (99%), 2 rows remaining (removed one group, one group remaining)
+# A tibble: 2 × 4
+# Groups:   doi_prefix [1]
+  RepositoryDOI                      doi_prefix doi_suffix usage_count
+  <chr>                              <chr>      <chr>            <int>
+1 https://doi.org/10.7910/DVN/BNYR3A 10.7910    DVN/BNYR3A           2
+2 https://doi.org/10.7910/DVN/E4GUHX 10.7910    DVN/E4GUHX           2
 > 
 > # Save the summary table
 > repo.use.releasable <- repo.use %>%
 +   group_by(doi_prefix) %>%
 +   summarize(usage_count = n()) 
 group_by: one grouping variable (doi_prefix)
-summarize: now 4 rows and 2 columns, ungrouped
+summarize: now 2 rows and 2 columns, ungrouped
 > 
 > saveRDS(repo.use.releasable,file=file.path(jiraanon,"repository-usage.Rds"))
 > write.csv(repo.use.releasable, file = file.path(basepath,"data","repository-usage.csv"), 
 +             row.names = FALSE)
 > 
+> # ---- Primary deposit per manuscript (current report year) -----------------------------------
+> # Unit: manuscripts as in the report (Tasks with an MC number, AEA journals including P&P, no
+> # Update/Contact-only tickets, grouped by mc_number); the deposit is read from the MOST RECENT
+> # ticket of the manuscript (a manuscript can move from openICPSR to another repository).
+> #   openICPSR          openICPSR Project Number currently set (or a 10.3886 RepositoryDOI)
+> #   World Bank         RepositoryDOI prefix 10.60572 (Reproducible Research Repository), or no DOI
+> #                      yet and the external party is the World Bank (deposit made by the World Bank)
+> #   Zenodo             10.5281;  Harvard Dataverse  10.7910;  Other  any other DOI prefix
+> #   Not recorded       none of the above
+> # Public output: counts only (no identifiers). Confidential: list of non-openICPSR manuscripts.
+> lne <- function(v) { v <- as.character(v); v <- v[!is.na(v) & v != ""]; if (length(v)) v[length(v)] else "" }
+> # current value (last state): a number or DOI that was cleared counts as empty, as in the JIRA filter
+> cur <- function(v) { v <- as.character(v[length(v)]); if (is.na(v)) "" else v }
+> dep <- readRDS(jira.conf.plus.rds) %>%
++   filter(!is.na(mc_number), mc_number != "") %>%
++   mutate(orig_order = row_number()) %>%                 # extract lists the most recent state first;
++   arrange(ticket, As.Of.Date, desc(orig_order)) %>%     # it breaks ties in As.Of.Date
++   group_by(ticket) %>%
++   summarize(mc_number = last(mc_number), date_created = first(date_created),
++             Journal = lne(Journal), MCStatus = lne(MCStatus), Status = lne(Status),
++             icpsr = cur(openICPSR.Project.Number), doi = cur(RepositoryDOI),
++             party = lne(External.party.name), .groups = "drop") %>%
++   filter(!(Journal %in% c("non-AEA journal", "World Bank")),
++          !grepl("Update|Contact only", MCStatus)) %>%
++   arrange(mc_number, date_created) %>%
++   group_by(mc_number) %>%
++   summarize(last_ticket = last(ticket), Journal = last(Journal), Status = last(Status),
++             icpsr = last(icpsr), doi = last(doi), party = last(party), .groups = "drop") %>%
++   mutate(prefix = sub("/.*", "", sub("^https?://(dx\\.)?doi\\.org/", "", doi)),
++          repository = case_when(icpsr != "" | prefix == "10.3886"           ~ "openICPSR",
++                                 prefix == "10.60572"                         ~ "World Bank",
++                                 doi == "" & grepl("world.?bank", party, ignore.case = TRUE) ~ "World Bank",
++                                 prefix == "10.5281"                          ~ "Zenodo",
++                                 prefix == "10.7910"                          ~ "Harvard Dataverse",
++                                 doi != ""                                    ~ "Other",
++                                 TRUE                                         ~ "Not recorded"))
+filter: removed 116 rows (<1%), 24,488 rows remaining
+mutate: new variable 'orig_order' (integer) with 24,488 unique values and 0% NA
+group_by: one grouping variable (ticket)
+summarize: now 615 rows and 9 columns, ungrouped
+filter: removed 26 rows (4%), 589 rows remaining
+group_by: one grouping variable (mc_number)
+summarize: now 527 rows and 7 columns, ungrouped
+mutate: new variable 'prefix' (character) with 6 unique values and 0% NA
+        new variable 'repository' (character) with 5 unique values and 0% NA
+> write.csv(dep %>% filter(repository != "openICPSR") %>%
++             select(last_ticket, Journal, Status, repository, doi) %>% arrange(repository, last_ticket),
++           file.path(jiraconf, "deposits_non_openicpsr.csv"), row.names = FALSE)
+filter: removed 510 rows (97%), 17 rows remaining
+select: dropped 4 variables (mc_number, icpsr, party, prefix)
+> deposits.anon <- dep %>%
++   mutate(report_year = as.integer(substr(lastday, 1, 4)),
++          repository = factor(repository, levels = c("openICPSR", "World Bank", "Zenodo",
++                                                     "Harvard Dataverse", "Other", "Not recorded"))) %>%
++   count(report_year, repository, name = "manuscripts", .drop = FALSE) %>%
++   mutate(repository = as.character(repository))
+mutate: converted 'repository' from character to factor (0 new NA)
+        new variable 'report_year' (integer) with one unique value and 0% NA
+count: now 6 rows and 3 columns, ungrouped
+mutate: converted 'repository' from factor to character (0 new NA)
+> print(deposits.anon)
+# A tibble: 6 × 3
+  report_year repository        manuscripts
+        <int> <chr>                   <int>
+1        2026 openICPSR                 510
+2        2026 World Bank                  7
+3        2026 Zenodo                      2
+4        2026 Harvard Dataverse           7
+5        2026 Other                       1
+6        2026 Not recorded                0
+> saveRDS(deposits.anon, deposits.anon.rds)
+> write.csv(deposits.anon, deposits.anon.csv, row.names = FALSE)
+> message("sha256 (R object): ", digest::digest(readRDS(deposits.anon.rds), algo = "sha256"))
+sha256 (R object): 062cff5842f722e1d4d13c357d72dc9af4aff591f027a928ea587bd2e135d41a
+> 
 > proc.time()
    user  system elapsed 
-  1.164   1.461   1.034 
+  2.954   0.092   1.448 

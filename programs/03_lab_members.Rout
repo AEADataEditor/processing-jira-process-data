@@ -1,7 +1,7 @@
 
-R version 4.2.3 (2023-03-15) -- "Shortstop Beagle"
-Copyright (C) 2023 The R Foundation for Statistical Computing
-Platform: x86_64-pc-linux-gnu (64-bit)
+R version 4.6.2 (2026-10-29) -- "Diversified Portfolio"
+Copyright (C) 2026 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu
 
 R is free software and comes with ABSOLUTELY NO WARRANTY.
 You are welcome to redistribute it under certain conditions.
@@ -30,11 +30,11 @@ Type 'q()' to quit R.
 
 > download_raw <- TRUE
 
-> extractday <- "2025-12-07"
+> extractday <- "2026-12-09"
 
-> firstday <- "2024-12-01"
+> firstday <- "2025-12-01"
 
-> lastday <- "2025-11-30"
+> lastday <- "2026-11-30"
 
 > basepath <- here::here()
 
@@ -90,13 +90,29 @@ Type 'q()' to quit R.
 
 > jira.anon.csv <- file.path(jiraanon, paste0(jira.anon.base, 
 +     ".csv"))
+
+> software.conf.rds <- file.path(jiraconf, "software.conf.RDS")
+
+> software.history.csv <- file.path(jiraconf, "software_history_conf.csv")
+
+> software.anon.base <- "software.anon"
+
+> software.anon.rds <- file.path(jiraanon, paste0(software.anon.base, 
++     ".RDS"))
+
+> software.anon.csv <- file.path(jiraanon, paste0(software.anon.base, 
++     ".csv"))
+
+> deposits.anon.rds <- file.path(jiraanon, "deposits.anon.RDS")
+
+> deposits.anon.csv <- file.path(jiraanon, "deposits.anon.csv")
 > if ( file.exists(here::here("programs","confidential-config.R"))) {
 +   source(here::here("programs","confidential-config.R"))
 +   # if not sourced, randomness will ensue
 + }
 > source(here::here("global-libraries.R"),echo=TRUE)
 
-> ppm.date <- "2023-11-01"
+> ppm.date <- "2026-11-20"
 
 > options(repos = paste0("https://packagemanager.posit.co/cran/", 
 +     ppm.date, "/"))
@@ -133,13 +149,13 @@ Loading required package: tidyr
 Loading required package: knitr
 Loading required package: readr
 Loading required package: here
-here() starts at /home/rstudio/processing-jira-process-data
+here() starts at /home/rstudio
 Loading required package: splitstackshape
 Loading required package: boxr
 boxr: see `vignette("boxr")` on how to authorize to your Box account.
 Loading required package: jose
 Loading required package: openssl
-Linking to: OpenSSL 3.0.2 15 Mar 2022
+Linking to: OpenSSL 3.5.5 27 Jan 2026
 Loading required package: rmarkdown
 Loading required package: skimr
 Loading required package: tidylog
@@ -149,7 +165,8 @@ Attaching package: ‘tidylog’
 The following objects are masked from ‘package:tidyr’:
 
     drop_na, fill, gather, pivot_longer, pivot_wider, replace_na,
-    spread, uncount
+    separate_wider_delim, separate_wider_position,
+    separate_wider_regex, spread, uncount
 
 The following objects are masked from ‘package:dplyr’:
 
@@ -170,14 +187,22 @@ The following object is masked from ‘package:stats’:
     filter
 
 > 
-> exclusions <- c("Lars Vilhuber","Michael Darisse","Sofia Encarnacion", "Linda Wang",
-+                 "Leonel Borja Plaza","User ","Takshil Sachdev","Jenna Kutz Farabaugh",
-+                 "LV (Data Editor)","Ilanith Nizard","Julia Hewitt")
+> # This contains exclusions - non-RA members
+> exclusions <- read_csv(file.path(jirameta,"non-ra-members.csv")) %>%
++   pull(Assignee)
+Rows: 11 Columns: 2
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr (2): Assignee, Reason
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+> 
 > 
 > # This contains unmapped IDs that need to be cleaned up
 > 
 > lookup <- read_csv(file.path(jirameta,"assignee-name-lookup.csv"))
-Rows: 9 Columns: 2
+Rows: 10 Columns: 2
 ── Column specification ────────────────────────────────────────────────────────
 Delimiter: ","
 chr (2): Assignee, Name
@@ -210,24 +235,24 @@ chr (1): Assignee
 +   mutate(Assignee = if_else(is.na(Name),Assignee,Name)) %>%
 +   distinct(Assignee) 
 filter: no rows removed
-filter: removed 8,809 rows (34%), 16,827 rows remaining
-filter: removed 7,123 rows (42%), 9,704 rows remaining
+filter: removed 9,432 rows (38%), 15,172 rows remaining
+filter: removed 5,464 rows (36%), 9,708 rows remaining
 Joining with `by = join_by(Assignee)`
 left_join: added one column (Name)
-           > rows only in x   9,704
-           > rows only in y  (    9)
-           > matched rows         0
-           >                 =======
-           > rows total       9,704
+           > rows only in x       9,649
+           > rows only in lookup (    9)
+           > matched rows            59
+           >                     =======
+           > rows total           9,708
 Joining with `by = join_by(Assignee)`
 anti_join: added no columns
-           > rows only in x   9,704
-           > rows only in y  (    2)
-           > matched rows    (    0)
-           >                 =======
-           > rows total       9,704
-mutate: no changes
-distinct: removed 9,650 rows (99%), 54 rows remaining
+           > rows only in x        9,708
+           > rows only in removal (    2)
+           > matched rows         (    0)
+           >                      =======
+           > rows total            9,708
+mutate: changed 59 values (1%) of 'Assignee' (0 new NAs)
+distinct: removed 9,647 rows (99%), 61 rows remaining
 > 
 > saveRDS(lab.member,file=file.path(jiraanon,"replicationlab_members.Rds"))
 > write.table(lab.member, file = file.path(basepath,"data","replicationlab_members.txt"), sep = "\t",
@@ -241,14 +266,14 @@ distinct: removed 9,650 rows (99%), 54 rows remaining
 +   filter(date_created >= firstday, date_created < lastday) %>%
 +   mutate(name_external=str_replace(External.party.name,"-"," ")) %>%
 +   distinct(name_external) 
-filter: removed 25,117 rows (98%), 519 rows remaining
+filter: removed 23,861 rows (97%), 743 rows remaining
 filter: no rows removed
-mutate: new variable 'name_external' (character) with 18 unique values and 0% NA
-distinct: removed 501 rows (97%), 18 rows remaining
+mutate: new variable 'name_external' (character) with 24 unique values and 0% NA
+distinct: removed 719 rows (97%), 24 rows remaining
 > 
 > write.table(external.member, file = file.path(basepath,"data","external_replicators.txt"), sep = "\t",
 +             row.names = FALSE)
 > 
 > proc.time()
    user  system elapsed 
-  1.344   1.460   1.257 
+  2.713   0.104   1.234 

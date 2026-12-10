@@ -27,6 +27,9 @@ def get_rootdir():
     return repo_root
 
 
+# Tickets flagged "Exclude from report" = Yes (customfield_10589) are never extracted.
+EXCLUDE_JQL = '("Exclude from report" is EMPTY OR "Exclude from report" != "Yes")'
+
 # define the fields we are interested in
 def log_and_print(message, verbose=False, logger=None, force_print=False):
     """Log message and optionally print to terminal"""
@@ -96,7 +99,7 @@ def get_issues(jira, start_date, end_date, verbose=False, logger=None):
     end_dt = datetime.strptime(end_date, '%Y-%m-%d')
     
     # Build the JQL query
-    base_jql = f"project = AEAREP AND createdDate>='{start_date}' AND createdDate<='{end_date}' AND issuetype = Task ORDER BY createdDate DESC"
+    base_jql = f"project = AEAREP AND createdDate>='{start_date}' AND createdDate<='{end_date}' AND issuetype = Task AND {EXCLUDE_JQL} ORDER BY createdDate DESC"
     
     print(f"Query: {base_jql}")
     
@@ -147,7 +150,7 @@ def get_issues(jira, start_date, end_date, verbose=False, logger=None):
             
             # Build JQL for this single day using range (>= and <)
             next_day_str = (current_date + timedelta(days=1)).isoformat()
-            day_jql = f"project = AEAREP AND createdDate>='{day_str}' AND createdDate<'{next_day_str}' AND issuetype = Task ORDER BY createdDate DESC"
+            day_jql = f"project = AEAREP AND createdDate>='{day_str}' AND createdDate<'{next_day_str}' AND issuetype = Task AND {EXCLUDE_JQL} ORDER BY createdDate DESC"
             
             try:
                 # Use enhanced_search_issues for this day
@@ -304,7 +307,7 @@ def get_issues_by_chunks_OLD(jira, start_dt, end_dt, expected_total=None):
         chunk_start_str = current_start.strftime('%Y-%m-%d')
         chunk_end_str = current_end.strftime('%Y-%m-%d')
         
-        jql = f"project = AEAREP AND createdDate>='{chunk_start_str}' AND createdDate<='{chunk_end_str}' AND issuetype = Task ORDER BY createdDate DESC"
+        jql = f"project = AEAREP AND createdDate>='{chunk_start_str}' AND createdDate<='{chunk_end_str}' AND issuetype = Task AND {EXCLUDE_JQL} ORDER BY createdDate DESC"
         
         print(f"Fetching issues from {chunk_start_str} to {chunk_end_str}")
         
@@ -403,7 +406,7 @@ def get_issues_daily_fallback_OLD(jira, start_dt, end_dt):
     
     while current_date <= end_dt:
         date_str = current_date.strftime('%Y-%m-%d')
-        jql = f"project = AEAREP AND createdDate>='{date_str}' AND createdDate<='{date_str}' AND issuetype = Task ORDER BY createdDate DESC"
+        jql = f"project = AEAREP AND createdDate>='{date_str}' AND createdDate<='{date_str}' AND issuetype = Task AND {EXCLUDE_JQL} ORDER BY createdDate DESC"
         
         try:
             daily_issues = jira.enhanced_search_issues(jql)
@@ -436,9 +439,9 @@ def get_missing_issues_OLD(jira, start_dt, end_dt, existing_keys):
     
     # Try different orderings that might reveal different issues
     alternative_queries = [
-        f"project = AEAREP AND createdDate>='{start_str}' AND createdDate<='{end_str}' AND issuetype = Task ORDER BY key ASC",
-        f"project = AEAREP AND createdDate>='{start_str}' AND createdDate<='{end_str}' AND issuetype = Task ORDER BY updated DESC",
-        f"project = AEAREP AND createdDate>='{start_str}' AND createdDate<='{end_str}' AND issuetype = Task ORDER BY created ASC",
+        f"project = AEAREP AND createdDate>='{start_str}' AND createdDate<='{end_str}' AND issuetype = Task AND {EXCLUDE_JQL} ORDER BY key ASC",
+        f"project = AEAREP AND createdDate>='{start_str}' AND createdDate<='{end_str}' AND issuetype = Task AND {EXCLUDE_JQL} ORDER BY updated DESC",
+        f"project = AEAREP AND createdDate>='{start_str}' AND createdDate<='{end_str}' AND issuetype = Task AND {EXCLUDE_JQL} ORDER BY created ASC",
     ]
     
     for i, alt_jql in enumerate(alternative_queries):
@@ -471,6 +474,17 @@ def get_issue_history(jira, issue_key, fields):
             continue  # Skip system fields, handle separately
         try:
             field_value = getattr(issue.fields, f, None)
+            # Issue links: serialize as "Type:out:KEY; Type:in:KEY" (e.g. "Revision:out:AEAREP-123"
+            # means "is a revision of AEAREP-123"). Current state only (not walked back in history).
+            if f == 'issuelinks':
+                parts = []
+                for l in (field_value or []):
+                    if hasattr(l, 'outwardIssue'):
+                        parts.append(f"{l.type.name}:out:{l.outwardIssue.key}")
+                    elif hasattr(l, 'inwardIssue'):
+                        parts.append(f"{l.type.name}:in:{l.inwardIssue.key}")
+                state[f] = '; '.join(parts)
+                continue
             # Handle complex field types
             if field_value is not None and hasattr(field_value, '__dict__') and hasattr(field_value, 'name'):
                 state[f] = field_value.name

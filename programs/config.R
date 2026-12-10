@@ -8,11 +8,11 @@ download_raw <- TRUE
 
 ## This pins the date of the to-be-processed file
 
-extractday <- "2025-12-07"
+extractday <- "2026-12-09"
 
 ## These define the start (and end) dates for processing of data
-firstday <- "2024-12-01"
-lastday  <- "2025-11-30"
+firstday <- "2025-12-01"
+lastday  <- "2026-11-30"
 
 # ###########################
 # CONFIG: define paths and filenames for later reference
@@ -64,6 +64,16 @@ members.txt <- file.path(jiraanon,"replicationlab_members.txt")
 jira.anon.base <- "jira.anon"
 jira.anon.rds  <- file.path(jiraanon,paste0(jira.anon.base,".RDS"))
 jira.anon.csv  <- file.path(jiraanon,paste0(jira.anon.base,".csv"))
+
+# Software used: confidential input (02_jira_anonymize.R) and anonymous, unlinked output (08_software_anon.R)
+software.conf.rds  <- file.path(jiraconf,"software.conf.RDS")
+software.history.csv <- file.path(jiraconf,"software_history_conf.csv")   # 07_software_history.py
+software.anon.base <- "software.anon"
+software.anon.rds  <- file.path(jiraanon,paste0(software.anon.base,".RDS"))
+software.anon.csv  <- file.path(jiraanon,paste0(software.anon.base,".csv"))
+# Primary deposit per manuscript (04_repositories.R): counts by repository, no identifiers
+deposits.anon.rds  <- file.path(jiraanon,"deposits.anon.RDS")
+deposits.anon.csv  <- file.path(jiraanon,"deposits.anon.csv")
 
 
 #mc.lookup.rds       <- file.path(jiraconf,"mc-lookup.RDS")

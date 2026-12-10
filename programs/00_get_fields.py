@@ -119,7 +119,7 @@ if __name__ == "__main__":
     include_fields = ["Resolution", "MCStatus", "MCRecommendationV2", "Reason for Failure to be Fully Reproduced",
                       "External validation", "External party name", "Assignee", "Status","MCRecommendation", 
                       "Sub-tasks", "openICPSR Project Number", "Issue Type", "Manuscript Central identifier", 
-                      "Journal", "Software used", "Non-compliant", "Resolved", "Created","Key", "Update type",
+                      "Journal", "Software used", "Software used (other)", "Non-compliant", "Resolved", "Created","Key", "Update type",
                       "DCAF_Access_Restrictions", "DCAF_Access_Restrictions_V2","Agreement signed"]
     
     # summarize

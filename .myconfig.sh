@@ -1,4 +1,4 @@
-repo=report-aea-data-editor-2026
+repo=processing-jira-process-data
 space=aeadataeditor
 dockerrepo=$(echo $space/$repo | tr [A-Z] [a-z] | sed 's/-internal//')
 case $USER in

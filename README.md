@@ -1,7 +1,7 @@
 ---
 title: "Process Data from Reproducibility Service"
 author: "Lars Vilhuber"
-date: '2025-12-02'
+date: '2026-12-09'
 output:
   html_document:
     keep_md: yes
@@ -50,7 +50,7 @@ The data is not made available outside of the organization, as it contains names
 
 To obtain, run `programs/01_download_issues.py`. This will use the fields as specified in `data/metadata/jira-fields.xlsx`. If fields need to be updated (they are keyed on names), run `programs/00_jira_fields.py` to obtain a new CSV file, and mark the to-be-included fields with "True".
 
-A full download of JIRA issues as of 2025 would be
+A full download of JIRA issues as of 2026 would be
 
 ```
 > python3 01_download_issues.py -s 2018-01-01 -e 2024-11-30
@@ -64,13 +64,13 @@ Summary:
 
 
 
-At this time, the latest extract was made 2025-12-02. 
+At this time, the latest extract was made 2026-12-09. 
 
 #### Anonymized data
 We subset the raw data to variables of interest, and substitute random numbers for sensitive strings. This is done by running `02_jira_anonymize.R`. The programs saves both the confidential version and the anonymized version.
 
 
-```r
+``` r
 source(file.path(programs,"02_jira_anonymize.R"),echo=TRUE)
 ```
 
@@ -82,11 +82,11 @@ source(file.path(programs,"02_jira_anonymize.R"),echo=TRUE)
 ## 
 ## > download_raw <- TRUE
 ## 
-## > extractday <- "2025-12-02"
+## > extractday <- "2026-12-09"
 ## 
-## > firstday <- "2024-12-01"
+## > firstday <- "2025-12-01"
 ## 
-## > lastday <- "2025-11-30"
+## > lastday <- "2026-11-30"
 ## 
 ## > basepath <- here::here()
 ## 
@@ -143,6 +143,22 @@ source(file.path(programs,"02_jira_anonymize.R"),echo=TRUE)
 ## > jira.anon.csv <- file.path(jiraanon, paste0(jira.anon.base, 
 ## +     ".csv"))
 ## 
+## > software.conf.rds <- file.path(jiraconf, "software.conf.RDS")
+## 
+## > software.history.csv <- file.path(jiraconf, "software_history_conf.csv")
+## 
+## > software.anon.base <- "software.anon"
+## 
+## > software.anon.rds <- file.path(jiraanon, paste0(software.anon.base, 
+## +     ".RDS"))
+## 
+## > software.anon.csv <- file.path(jiraanon, paste0(software.anon.base, 
+## +     ".csv"))
+## 
+## > deposits.anon.rds <- file.path(jiraanon, "deposits.anon.RDS")
+## 
+## > deposits.anon.csv <- file.path(jiraanon, "deposits.anon.csv")
+## 
 ## > if (file.exists(here::here("programs", "confidential-config.R"))) {
 ## +     source(here::here("programs", "confidential-config.R"))
 ## +     message("Con ..." ... [TRUNCATED]
@@ -156,14 +172,14 @@ source(file.path(programs,"02_jira_anonymize.R"),echo=TRUE)
 ## 
 ## > source(here::here("global-libraries.R"), echo = TRUE)
 ## 
-## > ppm.date <- "2023-11-01"
+## > ppm.date <- "2026-11-20"
 ## 
 ## > options(repos = paste0("https://packagemanager.posit.co/cran/", 
 ## +     ppm.date, "/"))
 ## 
 ## > global.libraries <- c("dplyr", "stringr", "tidyr", 
 ## +     "knitr", "readr", "here", "splitstackshape", "boxr", "jose", 
-## +     "rmarkdown", "tidylog" .... [TRUNCATED] 
+## +     "rmarkdown", "skimr",  .... [TRUNCATED] 
 ## 
 ## > pkgTest <- function(x) {
 ## +     if (!require(x, character.only = TRUE)) {
@@ -194,118 +210,229 @@ source(file.path(programs,"02_jira_anonymize.R"),echo=TRUE)
 ```
 
 ```
-## mutate: new variable 'mc_number' (character) with 552 unique values and 0% NA
-```
-
-```
-## mutate: changed 87 values (<1%) of 'mc_number' (0 new NA)
-```
-
-```
+## rename: renamed one variable (Software.used.other)
+## mutate: new variable 'mc_number' (character) with 560 unique values and 0% NA
+## mutate: changed 85 values (<1%) of 'mc_number' (0 new NAs)
 ## filter: no rows removed
 ## filter: no rows removed
-```
-
-```
 ## select: dropped one variable (Key.1)
-```
-
-```
+## mutate: new variable 'date_created' (Date) with 204 unique values and 0% NA
+##         new variable 'date_asof' (Date) with 349 unique values and 0% NA
 ## filter: no rows removed
-```
-
-```
+## filter: no rows removed
+## group_by: one grouping variable (ticket)
+## slice (grouped): removed 24,999 rows (98%), 631 rows remaining (removed 0 groups, 631 groups remaining)
+## ungroup: no grouping variables remain
 ## filter: removed all rows (100%)
-```
-
-```
-## select: dropped 43 variables (DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, JournalIssueYear, …)
-```
-
-```
-## mutate: no changes
-```
-
-```
-## select: dropped one variable (Sub.tasks)
-```
-
-```
 ## distinct: no rows removed
-```
-
-```
+## Tickets excluded from report (Exclude from report = Yes): 0
+## 
+## anti_join: added no columns
+##            > rows only in x         25,630
+##            > rows only in excluded (     0)
+##            > matched rows          (     0)
+##            >                       ========
+##            > rows total             25,630
+## filter: removed all rows (100%)
+## select: dropped 48 variables (RepositoryDOI, DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, …)
+## mutate: no changes
+## select: dropped one variable (Sub.tasks)
+## distinct: no rows removed
 ## Joining with `by = join_by(ticket)`
 ## anti_join: added no columns
-## > rows only in x 26,940
-## > rows only in y ( 0)
-## > matched rows ( 0)
-## > ========
-## > rows total 26,940
-## select: dropped 45 variables (DataAccessReplicationTeam, Resolution,
-## Agreement.signed, JournalIssueMonth, JournalIssueYear, …)
-## filter: removed 1,565 rows (6%), 25,375 rows remaining
-## distinct: removed 24,822 rows (98%), 553 rows remaining
-## mutate: new variable 'rand' (double) with one unique value and 0% NA
-## mutate: new variable 'mc_number_anon' (integer) with 553 unique values and 0%
-## NA
+##            > rows only in x             25,630
+##            > rows only in placeholders (     0)
+##            > matched rows              (     0)
+##            >                           ========
+##            > rows total                 25,630
+## select: dropped 50 variables (RepositoryDOI, DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, …)
+## filter: removed 1,143 rows (4%), 24,487 rows remaining
+## distinct: removed 23,927 rows (98%), 560 rows remaining
+## mutate: new variable 'rand' (double) with 560 unique values and 0% NA
+## mutate: new variable 'mc_number_anon' (integer) with 560 unique values and 0% NA
 ## select: dropped one variable (rand)
-## select: dropped 45 variables (DataAccessReplicationTeam, Resolution,
-## Agreement.signed, JournalIssueMonth, JournalIssueYear, …)
-## filter: removed 10,160 rows (38%), 16,780 rows remaining
+## select: dropped 50 variables (RepositoryDOI, DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, …)
+## filter: removed 10,410 rows (41%), 15,220 rows remaining
 ## filter: no rows removed
-## filter: removed 1,181 rows (7%), 15,599 rows remaining
-## distinct: removed 15,540 rows (>99%), 59 rows remaining
-## mutate: new variable 'rand' (double) with 2 unique values and 0% NA
-## mutate: new variable 'assignee_anon' (integer) with 59 unique values and 0% NA
+## filter: removed 1,185 rows (8%), 14,035 rows remaining
+## distinct: removed 13,969 rows (>99%), 66 rows remaining
+## mutate: new variable 'rand' (double) with 66 unique values and 0% NA
+## mutate: new variable 'assignee_anon' (integer) with 66 unique values and 0% NA
 ## select: dropped one variable (rand)
-## Rows: 23 Columns: 2
-## ── Column specification
-## ──────────────────────────────────────────────────────── Delimiter: "," chr
-## (2): name, label
-## ℹ Use `spec()` to retrieve the full column specification for this data. ℹ
-## Specify the column types or set `show_col_types = FALSE` to quiet this message.
+## =============================================
+## 
+## Saving lookup tables for JIRA anonymization.
+## 
+## =============================================
+## 
+## Rows: 34 Columns: 2
+## ── Column specification ────────────────────────────────────────────────────────
+## Delimiter: ","
+## chr (2): name, label
+## 
+## ℹ Use `spec()` to retrieve the full column specification for this data.
+## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 ## filter: no rows removed
 ## select: dropped one variable (label)
 ## left_join: added one column (mc_number_anon)
-## > rows only in x 1,565
-## > rows only in y ( 0)
-## > matched rows 25,375
-## > ========
-## > rows total 26,940
+##            > rows only in x                  1,143
+##            > rows only in jira.manuscripts (     0)
+##            > matched rows                   24,487
+##            >                               ========
+##            > rows total                     25,630
 ## left_join: added one column (assignee_anon)
-## > rows only in x 11,341
-## > rows only in y ( 0)
-## > matched rows 15,599
-## > ========
-## > rows total 26,940
-## mutate: new variable 'date_created' (Date) with 220 unique values and 0% NA
-## new variable 'date_asof' (Date) with 349 unique values and 0% NA
+##            > rows only in x               11,595
+##            > rows only in jira.assignees (     0)
+##            > matched rows                 14,035
+##            >                             ========
+##            > rows total                   25,630
 ## rename: renamed one variable (reason.failure)
 ## rename: renamed one variable (external)
 ## rename: renamed one variable (subtask)
-## mutate: new variable 'date_resolved' (Date) with 249 unique values and 6% NA
+## mutate: new variable 'date_resolved' (Date) with 233 unique values and 5% NA
 ## mutate: new variable 'received' (character) with 2 unique values and 0% NA
 ## mutate: new variable 'has_subtask' (character) with 2 unique values and 0% NA
 ## rename: renamed one variable (External.party.name.conf)
-## filter: removed 7,814 rows (29%), 19,126 rows remaining
-## select: dropped 51 variables (DataAccessReplicationTeam, Resolution,
-## Agreement.signed, JournalIssueMonth, JournalIssueYear, …)
-## mutate: changed 26,338 values (58%) of 'subtask' (0 new NA)
+## filter: removed 5,498 rows (21%), 20,132 rows remaining
+## select: dropped 54 variables (RepositoryDOI, DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, …)
+## mutate: changed 33,339 values (62%) of 'subtask' (0 new NAs)
 ## select: dropped one variable (subtask)
-## distinct: removed 44,483 rows (98%), 981 rows remaining
-## filter: removed 1,565 rows (6%), 25,375 rows remaining
+## distinct: removed 52,323 rows (98%), 1,148 rows remaining
+## filter: removed 25,569 rows (>99%), 61 rows remaining
+## distinct: removed 51 rows (84%), 10 rows remaining
+## Tickets without MC number kept (Update / Contact only): 10
+## 
+## filter: removed 1,027 rows (4%), 24,603 rows remaining
 ## Joining with `by = join_by(ticket)`
 ## anti_join: added no columns
-## > rows only in x 25,375
-## > rows only in y ( 981)
-## > matched rows ( 0)
-## > ========
-## > rows total 25,375
-## select: dropped 26 variables (DataAccessReplicationTeam, JournalIssueMonth,
-## JournalIssueYear, Original.OS, External.party.name.conf, …)
-## select: dropped 4 variables (Manuscript.Central.identifier, mc_number,
-## Assignee, openICPSR.Project.Number)
+##            > rows only in x                  24,603
+##            > rows only in jira.conf.subtask ( 1,148)
+##            > matched rows                   (     0)
+##            >                                ========
+##            > rows total                      24,603
+## select: dropped 17 variables (JournalIssueMonth, JournalIssueYear, External.party.name.conf, Candidate.for.Best.Package, DatasetsIncluded, …)
+## filter: removed 1,143 rows (4%), 24,487 rows remaining
+## anti_join: added no columns
+##            > rows only in x                  24,487
+##            > rows only in jira.conf.subtask ( 1,148)
+##            > matched rows                   (     0)
+##            >                                ========
+##            > rows total                      24,487
+## select: dropped 47 variables (RepositoryDOI, DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, …)
+## =============================================
+## 
+## Saving anonymized and confidential JIRA data.
+## 
+## select: dropped 5 variables (Manuscript.Central.identifier, mc_number, Assignee, openICPSR.Project.Number, RepositoryDOI)
+## =============================================
+## 
+## Reading back in anonymized JIRA data for checking.
+```
+
+```
+## ── Data Summary ────────────────────────
+##                            Values   
+## Name                       jira.anon
+## Number of rows             24603    
+## Number of columns          34       
+## _______________________             
+## Column type frequency:              
+##   character                29       
+##   Date                     3        
+##   numeric                  2        
+## ________________________            
+## Group variables            None     
+## 
+## ── Variable type: character ────────────────────────────────────────────────────
+##    skim_variable                                          n_missing
+##  1 Agreement.signed                                               0
+##  2 As.Of.Date                                                     0
+##  3 Changed.Fields                                                 0
+##  4 Computing.Environment                                          0
+##  5 DataAccessReplicationTeam                                      0
+##  6 DataAnonymous                                                  0
+##  7 DataAnonymousNDA                                               0
+##  8 DataAvailabilityAccess                                         0
+##  9 DataAvailabilityExclusive                                      0
+## 10 DCAF_Access_Restrictions                                       0
+## 11 DCAF_Access_Restrictions_V2                                    0
+## 12 Eligibility.for.author.generated.reproducibility.check         0
+## 13 external                                                       0
+## 14 External.party.name                                            0
+## 15 Journal                                                        0
+## 16 MainFile                                                       0
+## 17 MCRecommendation                                               0
+## 18 MCRecommendationV2                                             0
+## 19 MCStatus                                                       0
+## 20 Non.compliant                                                  0
+## 21 Original.OS                                                    0
+## 22 reason.failure                                                 0
+## 23 received                                                       0
+## 24 Resolution                                                     0
+## 25 Release.Notes.PUBLIC                                           0
+## 26 Status                                                         0
+## 27 ticket                                                         0
+## 28 Update.type                                                    0
+## 29 Linked.Issues                                                  0
+##    complete_rate min max empty n_unique whitespace
+##  1             1   0 167 21314       11          0
+##  2             1  28  28     0    23980          0
+##  3             1   3 270     0      369          0
+##  4             1   0  35 16843       62          0
+##  5             1   0 141 21415       11          0
+##  6             1   0  62 24456        3          0
+##  7             1   0   3 24527        2          0
+##  8             1   0   3 21154        4          0
+##  9             1   0   3 21820        4          0
+## 10             1   0 172 23931       11          0
+## 11             1   0 379  8354       52          0
+## 12             1   0  21 21950        7          0
+## 13             1   0  22     2        6          0
+## 14             1   0  23 23861       25          0
+## 15             1   0  21  1565       12          0
+## 16             1   0   3 17353        4          0
+## 17             1   0  19 24330        4          0
+## 18             1   0  37 17922        6          0
+## 19             1   0  12  2265        8          0
+## 20             1   0  51 24510        3          0
+## 21             1   0 179 18797       24          0
+## 22             1   0 399 17704      151          0
+## 23             1   2   3     0        2          0
+## 24             1   0  21 14705       10          0
+## 25             1   0  94 24485       11          0
+## 26             1   4  31     0       20          0
+## 27             1  11  12     0      619          0
+## 28             1   0  59 24231        5          0
+## 29             1   0  97 16658      190          0
+## 
+## ── Variable type: Date ─────────────────────────────────────────────────────────
+##   skim_variable n_missing complete_rate min        max        median    
+## 1 date_asof             0         1     2025-12-04 2026-12-08 2026-06-19
+## 2 date_created          0         1     2025-12-04 2026-11-25 2026-05-08
+## 3 date_resolved      1198         0.951 2025-12-09 2026-12-08 2026-06-10
+##   n_unique
+## 1      349
+## 2      200
+## 3      231
+## 
+## ── Variable type: numeric ──────────────────────────────────────────────────────
+##   skim_variable  n_missing complete_rate  mean    sd p0 p25 p50 p75 p100 hist 
+## 1 assignee_anon      10602         0.569  30.5  19.7  1  16  27  47   66 ▇▇▆▃▆
+## 2 mc_number_anon       116         0.995 284.  164.   1 138 287 427  560 ▇▇▇▇▇
+```
+
+```
+## =============================================
+```
+
+### Software used
+
+Software used in replication packages is not part of the anonymized process data: combined with it, software combinations could re-identify deposits. `08_software_anon.R` writes a separate file, `data/anon/software.anon.RDS`, with one row per manuscript and report year (report year, checkbox values, normalized free-text values; earlier report years from `07_software_history.py`, which queries the current values, since the field was backfilled) and no link to tickets, manuscripts, journals or dates.
+
+
+``` r
+# python3 07_software_history.py   (earlier report years; JIRA credentials)
+source(file.path(programs,"08_software_anon.R"),echo=TRUE)
 ```
 
 ### Publishing data
@@ -313,14 +440,14 @@ source(file.path(programs,"02_jira_anonymize.R"),echo=TRUE)
 Some additional cleaning and matching, and then we write out the file
 
 
-```r
+``` r
 source(file.path(programs,"10_jira_anon_publish.R"),echo=TRUE)
 ```
 
 Finally, we push the confidential data to Box, using the following code, which we specifically run manually:
 
 
-```bash
+``` bash
 cd programs
 R CMD BATCH 99_push_box.R
 ```
@@ -328,36 +455,47 @@ R CMD BATCH 99_push_box.R
 ## Describing the Data
 
 
-The anonymized data has 23 columns. 
+The anonymized data has 34 columns. 
 
 ### Variables
 
 
-|name                        |label                                                                                                                                                                    |
-|:---------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|ticket                      |The tracking number within the system. Project specific. Sequentially assigned upon receipt.                                                                             |
-|mc_number_anon              |The (anonymized) number assigned by the editorial workflow system (Manuscript Central/ ScholarOne) to a manuscript. This is purged by a script of any revision suffixes. |
-|assignee_anon               |Anonymized assignee name (time-varying)                                                                                                                                  |
-|date_created                |Creation date of issue                                                                                                                                                   |
-|received                    |An indicator for whether the issue is just created and has not been assigned to a replicator yet.                                                                        |
-|Journal                     |Journal associated with an issue and manuscript. Derived from the manuscript number. Possibly updated by hand                                                            |
-|Status                      |Status associated with a ticket at any point in time. The schema for these has changed over time.                                                                        |
-|external                    |An indicator for whether the issue required  external validation.                                                                                                        |
-|Resolution                  |Resolution associated with a ticket at the end of the reproducibility check.                                                                                             |
-|reason.failure              |A list of reasons for failure to fully reproduce.                                                                                                                        |
-|MCRecommendation            |Decision status when the issue is Revise and Resubmit.                                                                                                                   |
-|MCRecommendationV2          |Decision status when the issue is conditionally accepted.                                                                                                                |
-|External.party.name         |Name of the external party. Usually only institutional names.                                                                                                            |
-|Non.compliant               |An indicator for whether the issue is non-compliant for some reason.                                                                                                     |
-|DCAF_Access_Restrictions    |Category of Access Restrictions (2 categories)                                                                                                                           |
-|DCAF_Access_Restrictions_V2 |Category of Access Restrictions (4 categories)                                                                                                                           |
-|Update.type                 |Who initiated the need to update the replication package                                                                                                                 |
-|Software.used               |Manually coded software used in the replication package                                                                                                                  |
-|Agreement.signed            |Type of agreements signed by Data Editor to obtain private data                                                                                                          |
-|MCStatus                    |Status of the manuscript in the editorial workflow system.                                                                                                               |
-|As.Of.Date                  |Date and time stamp of the issue transaction                                                                                                                             |
-|date_asof                   |Date part of the issue transaction                                                                                                                                       |
-|date_resolved               |The date the issue was resolved.                                                                                                                                         |
+|name                                                   |label                                                                                                                                                                    |
+|:------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|Agreement.signed                                       |Type of agreements signed by Data Editor to obtain private data                                                                                                          |
+|As.Of.Date                                             |Date and time stamp of the issue transaction                                                                                                                             |
+|assignee_anon                                          |Anonymized assignee name (time-varying)                                                                                                                                  |
+|Changed.Fields                                         |Fields that were changed in the issue transaction                                                                                                                        |
+|Computing.Environment                                  |Choose the computing environment that most closely matches your replication environment                                                                                  |
+|DataAccessReplicationTeam                              |Did the replication team have or obtain access to the restricted-access data?                                                                                            |
+|DataAnonymous                                          |Are some or all of the data from an anonymous source?                                                                                                                    |
+|DataAnonymousNDA                                       |Was an NDA signed to obtain information about one or more of the data sources?                                                                                           |
+|DataAvailabilityAccess                                 |Do the data require users to apply for access, purchase, or otherwise sign or enter into agreements to access the data?                                                  |
+|DataAvailabilityExclusive                              |Are the data accessible only to the authors?                                                                                                                             |
+|date_asof                                              |Date part of the issue transaction                                                                                                                                       |
+|date_created                                           |Creation date of issue                                                                                                                                                   |
+|date_resolved                                          |The date the issue was resolved.                                                                                                                                         |
+|DCAF_Access_Restrictions                               |Category of Access Restrictions (2 categories)                                                                                                                           |
+|DCAF_Access_Restrictions_V2                            |Category of Access Restrictions (4 categories)                                                                                                                           |
+|Eligibility.for.author.generated.reproducibility.check |Yes if the package qualifies for author-generated reproducibility check.                                                                                                 |
+|external                                               |An indicator for whether the issue required  external validation.                                                                                                        |
+|External.party.name                                    |Name of the external party. Usually only institutional names.                                                                                                            |
+|Journal                                                |Journal associated with an issue and manuscript. Derived from the manuscript number. Possibly updated by hand                                                            |
+|MainFile                                               |Is there one or more main controller files?                                                                                                                              |
+|mc_number_anon                                         |The (anonymized) number assigned by the editorial workflow system (Manuscript Central/ ScholarOne) to a manuscript. This is purged by a script of any revision suffixes. |
+|MCRecommendation                                       |Decision status when the issue is Revise and Resubmit.                                                                                                                   |
+|MCRecommendationV2                                     |Decision status when the issue is conditionally accepted.                                                                                                                |
+|MCStatus                                               |Status of the manuscript in the editorial workflow system.                                                                                                               |
+|Non.compliant                                          |An indicator for whether the issue is non-compliant for some reason.                                                                                                     |
+|Original.OS                                            |Original OS, or multiple OS, used by the authors.                                                                                                                        |
+|reason.failure                                         |A list of reasons for failure to fully reproduce.                                                                                                                        |
+|received                                               |An indicator for whether the issue is just created and has not been assigned to a replicator yet.                                                                        |
+|Resolution                                             |Resolution associated with a ticket at the end of the reproducibility check.                                                                                             |
+|Release.Notes.PUBLIC                                   |Occasionally manually entered notes by the Data Editor                                                                                                                   |
+|Status                                                 |Status associated with a ticket at any point in time. The schema for these has changed over time.                                                                        |
+|ticket                                                 |The tracking number within the system. Project specific. Sequentially assigned upon receipt.                                                                             |
+|Update.type                                            |Who initiated the need to update the replication package                                                                                                                 |
+|Linked.Issues                                          |Links to other tickets, as Type:direction:ticket (e.g. Revision:out:AEAREP-123 = is a revision of AEAREP-123)                                                            |
 
 ### Lab members during this period
 
@@ -367,23 +505,23 @@ We list the lab members active at some point during this period. This still requ
 
 
 
-There were a total of 56 lab members over the course of the 12 month period.
+There were a total of 61 lab members over the course of the 12 month period.
 
 ### R session info
 
 
-```r
+``` r
 sessionInfo()
 ```
 
 ```
-## R version 4.2.3 (2023-03-15)
-## Platform: x86_64-pc-linux-gnu (64-bit)
-## Running under: Ubuntu 22.04.4 LTS
+## R version 4.6.2 (2026-10-29)
+## Platform: x86_64-pc-linux-gnu
+## Running under: Ubuntu 26.04.1 LTS
 ## 
 ## Matrix products: default
-## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3
-## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.20.so
+## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 ## 
 ## locale:
 ##  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
@@ -393,31 +531,39 @@ sessionInfo()
 ##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
 ## [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
 ## 
+## time zone: Etc/UTC
+## tzcode source: system (glibc)
+## 
 ## attached base packages:
 ## [1] stats     graphics  grDevices utils     datasets  methods   base     
 ## 
 ## other attached packages:
-##  [1] tidylog_1.0.2         rmarkdown_2.21        jose_1.2.0           
-##  [4] openssl_2.0.6         boxr_0.3.6            splitstackshape_1.4.8
-##  [7] here_1.0.1            readr_2.1.4           knitr_1.42           
-## [10] tidyr_1.3.0           stringr_1.5.0         dplyr_1.1.1          
+##  [1] tidylog_1.1.0           skimr_2.2.2             rmarkdown_2.32         
+##  [4] jose_2.0.0              openssl_2.5.0           boxr_0.3.7             
+##  [7] splitstackshape_1.4.8.1 here_1.0.2              readr_2.2.0            
+## [10] knitr_1.52              tidyr_1.3.2             stringr_1.6.0          
+## [13] dplyr_1.2.1            
 ## 
 ## loaded via a namespace (and not attached):
-##  [1] bslib_0.4.2       jquerylib_0.1.4   pillar_1.9.0      compiler_4.2.3   
-##  [5] tools_4.2.3       bit_4.0.5         digest_0.6.31     jsonlite_1.8.4   
-##  [9] evaluate_0.20     lifecycle_1.0.3   tibble_3.2.1      pkgconfig_2.0.3  
-## [13] rlang_1.1.0       cli_3.6.1         parallel_4.2.3    yaml_2.3.7       
-## [17] xfun_0.38         fastmap_1.1.1     withr_2.5.0       sass_0.4.5       
-## [21] generics_0.1.3    vctrs_0.6.2       askpass_1.1       hms_1.1.3        
-## [25] bit64_4.0.5       rprojroot_2.0.3   tidyselect_1.2.0  glue_1.6.2       
-## [29] data.table_1.14.8 R6_2.5.1          fansi_1.0.4       vroom_1.6.1      
-## [33] tzdb_0.3.0        purrr_1.0.1       magrittr_2.0.3    clisymbols_1.2.0 
-## [37] htmltools_0.5.5   utf8_1.2.3        stringi_1.7.12    cachem_1.0.7     
-## [41] crayon_1.5.2
+##  [1] utf8_1.2.6          sass_0.4.10         generics_0.1.4     
+##  [4] stringi_1.8.9       hms_1.1.4           digest_0.6.39      
+##  [7] magrittr_2.0.5      evaluate_1.0.5      fastmap_1.2.0      
+## [10] rprojroot_2.1.1     jsonlite_2.0.0      purrr_1.2.2        
+## [13] jquerylib_0.1.4     cli_3.6.6           rlang_1.3.0        
+## [16] crayon_1.5.3        bit64_4.8.6         base64enc_0.1-6    
+## [19] withr_3.0.3         repr_1.1.7          cachem_1.1.0       
+## [22] yaml_2.3.12         otel_0.3.0          parallel_4.6.2     
+## [25] tools_4.6.2         tzdb_0.5.0          vctrs_0.7.3        
+## [28] R6_2.6.1            lifecycle_1.0.5     fs_2.1.0           
+## [31] bit_4.6.0           clisymbols_1.2.0    vroom_1.7.1        
+## [34] pkgconfig_2.0.3     pillar_1.11.1       bslib_0.12.0       
+## [37] data.table_1.18.6.1 glue_1.8.1          xfun_0.62          
+## [40] tibble_3.3.1        tidyselect_1.2.1    htmltools_0.5.9    
+## [43] compiler_4.6.2      askpass_1.2.1
 ```
 
 ## Software Requirements
-- R (last run with R 4.2.3)
+- R (last run with R 4.6.2)
   - package `here` (>=0.1)
 - Python
   - module `venv`
@@ -429,17 +575,18 @@ R (last run with R r paste0(R.Version()$major, ".", R.Version()$minor))
 
 |Package         |Version |
 |:---------------|:-------|
-|dplyr           |1.1.1   |
-|stringr         |1.5.0   |
-|tidyr           |1.3.0   |
-|knitr           |1.42    |
-|readr           |2.1.4   |
-|here            |1.0.1   |
-|splitstackshape |1.4.8   |
-|boxr            |0.3.6   |
-|jose            |1.2.0   |
-|rmarkdown       |2.21    |
-|tidylog         |1.0.2   |
+|dplyr           |1.2.1   |
+|stringr         |1.6.0   |
+|tidyr           |1.3.2   |
+|knitr           |1.52    |
+|readr           |2.2.0   |
+|here            |1.0.2   |
+|splitstackshape |1.4.8.1 |
+|boxr            |0.3.7   |
+|jose            |2.0.0   |
+|rmarkdown       |2.32    |
+|skimr           |2.2.2   |
+|tidylog         |1.1.0   |
 
 ### Python packages
 
@@ -464,6 +611,11 @@ The code was last run successfully on GitHub Codespaces on a 2-core machine with
 - 01_download_issues.py: Extracts raw process data from Jira using API
 - 02_jira_anonymize.R: Subsets the raw data to variables of interest, and substitute random numbers for sensitive strings
 - 03_lab_members.R: Outputs list of lab members active at some point during extracted period
+- 04_repositories.R: Tabulates the repositories (by DOI prefix) used for deposits of completed cases; also writes `data/anon/deposits.anon.{RDS,csv}`, manuscripts of the report year by repository of the primary deposit (most recent ticket; openICPSR, World Bank, Zenodo, Harvard Dataverse, Other; counts only), and the confidential list `data/confidential/deposits_non_openicpsr.csv`
+- 05_sanity_checks.R: Lists manuscripts processed and cases with fields missing for the annual report (output confidential)
+- 06_jira_sanity_filters.py: Creates private Jira filters for reviewing the cases flagged by 05_sanity_checks.R
+- 07_software_history.py: Queries the current "Software used" values for earlier report years (the field was backfilled), output confidential
+- 08_software_anon.R: Writes `data/anon/software.anon.{RDS,csv}`, the software used in replication packages (JIRA "Software used" checkboxes and "Software used (other)" free text, normalized), one row per manuscript, without any identifier, journal or date, so that it cannot be linked to `jira.anon.RDS` (software is not part of that file, to avoid re-identification of deposits)
 - 10_jira_anon_publish.R: Does final cleaning and matching and writes out the anonymized file
 - 99_push_box.R: Uploads extracted data to secure Box folder
 - 99_render_README.R: Renders Rmd README file
@@ -493,7 +645,7 @@ bash ./start_rstudio.sh TAG
 ```
 
 
-- It defaults to the 2025-02-05 image if you don't specify a tag.
+- It defaults to the 2026-11-25 image if you don't specify a tag.
 
 ### Set up JIRA
 - Obtain the per-individual API Key
@@ -578,7 +730,7 @@ BOX_ENTERPRISE_ID=
 ### Obtain Extract
 
 - `cd programs`
-- To obtain extract **run `python3 01_download_issues.py -s ` 2024-12-01 ` -e ` 2025-11-30** with the relevant dates.
+- To obtain extract **run `python3 01_download_issues.py -s ` 2025-12-01 ` -e ` 2026-11-30** with the relevant dates.
   - This will get the fields as specified in `data/metadata/jira-fields.xlsx`.
   - If fields need to be updated (they are keyed on names), edit `programs/00_jira_fields.py` to obtain the full list of fields, open the resulting Excel file (`data/metadata/jira-fields.xlsx`) and  mark the to-be-included fields with "True"
   - Otherwise running `programs/00_jira_fields.py` is not required.
@@ -595,7 +747,7 @@ bash -x ./main.sh
 - Push the extracted confidential data to Box, using the following code, which we specifically run manually:
 
 
-```bash
+``` bash
 cd programs
 R CMD BATCH 99_push_box.R
 ```
@@ -604,17 +756,17 @@ R CMD BATCH 99_push_box.R
   - Manually print the .html file to obtain a PDF.
 
 ## Citation
-> Vilhuber, Lars. 2025. "Process data for the AEA Pre-publication Verification Service." *American Economic Association [publisher]*. Ann Arbor, MI: Inter-university Consortium for Political and Social Research [distributor], 2025-12-02. [https://doi.org/10.3886/E117876V6](https://doi.org/10.3886/E117876V6)
+> Vilhuber, Lars. 2026. "Process data for the AEA Pre-publication Verification Service." *American Economic Association [publisher]*. Ann Arbor, MI: Inter-university Consortium for Political and Social Research [distributor], 2026-12-09. [https://doi.org/10.3886/E117876V8](https://doi.org/10.3886/E117876V8)
 
 ```
-@techreport{10.3886/e117876V6,
-  doi = {10.3886/E117876V6},
-  url = {https://doi.org/10.3886/E117876V6},
+@techreport{10.3886/e117876V8,
+  doi = {10.3886/E117876V8},
+  url = {https://doi.org/10.3886/E117876V8},
   author = {Vilhuber,  Lars},
   title = {Process data for the AEA Pre-publication Verification Service},
   institution = {American Economic Association [publisher]},
   series = {ICPSR - Interuniversity Consortium for Political and Social Research},
-  year = {2025}}
+  year = {2026}}
 ```
 
 ## References
