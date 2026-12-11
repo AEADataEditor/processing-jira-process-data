@@ -30,7 +30,7 @@ Type 'q()' to quit R.
 
 > download_raw <- TRUE
 
-> extractday <- "2026-12-09"
+> extractday <- "2026-12-11"
 
 > firstday <- "2025-12-01"
 
@@ -149,7 +149,7 @@ Loading required package: tidyr
 Loading required package: knitr
 Loading required package: readr
 Loading required package: here
-here() starts at /home/rstudio
+here() starts at /home/rstudio/processing-jira-process-data
 Loading required package: splitstackshape
 Loading required package: boxr
 boxr: see `vignette("boxr")` on how to authorize to your Box account.
@@ -235,24 +235,24 @@ chr (1): Assignee
 +   mutate(Assignee = if_else(is.na(Name),Assignee,Name)) %>%
 +   distinct(Assignee) 
 filter: no rows removed
-filter: removed 9,432 rows (38%), 15,172 rows remaining
-filter: removed 5,464 rows (36%), 9,708 rows remaining
+filter: removed 9,433 rows (38%), 15,231 rows remaining
+filter: removed 5,489 rows (36%), 9,742 rows remaining
 Joining with `by = join_by(Assignee)`
 left_join: added one column (Name)
-           > rows only in x       9,649
+           > rows only in x       9,683
            > rows only in lookup (    9)
            > matched rows            59
            >                     =======
-           > rows total           9,708
+           > rows total           9,742
 Joining with `by = join_by(Assignee)`
 anti_join: added no columns
-           > rows only in x        9,708
+           > rows only in x        9,742
            > rows only in removal (    2)
            > matched rows         (    0)
            >                      =======
-           > rows total            9,708
+           > rows total            9,742
 mutate: changed 59 values (1%) of 'Assignee' (0 new NAs)
-distinct: removed 9,647 rows (99%), 61 rows remaining
+distinct: removed 9,681 rows (99%), 61 rows remaining
 > 
 > saveRDS(lab.member,file=file.path(jiraanon,"replicationlab_members.Rds"))
 > write.table(lab.member, file = file.path(basepath,"data","replicationlab_members.txt"), sep = "\t",
@@ -266,14 +266,14 @@ distinct: removed 9,647 rows (99%), 61 rows remaining
 +   filter(date_created >= firstday, date_created < lastday) %>%
 +   mutate(name_external=str_replace(External.party.name,"-"," ")) %>%
 +   distinct(name_external) 
-filter: removed 23,861 rows (97%), 743 rows remaining
+filter: removed 23,914 rows (97%), 750 rows remaining
 filter: no rows removed
 mutate: new variable 'name_external' (character) with 24 unique values and 0% NA
-distinct: removed 719 rows (97%), 24 rows remaining
+distinct: removed 726 rows (97%), 24 rows remaining
 > 
 > write.table(external.member, file = file.path(basepath,"data","external_replicators.txt"), sep = "\t",
 +             row.names = FALSE)
 > 
 > proc.time()
    user  system elapsed 
-  2.713   0.104   1.234 
+  1.995   0.104   1.032 

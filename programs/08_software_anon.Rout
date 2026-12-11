@@ -41,7 +41,7 @@ Type 'q()' to quit R.
 
 > download_raw <- TRUE
 
-> extractday <- "2026-12-09"
+> extractday <- "2026-12-11"
 
 > firstday <- "2025-12-01"
 
@@ -156,7 +156,7 @@ Loading required package: tidyr
 Loading required package: knitr
 Loading required package: readr
 Loading required package: here
-here() starts at /home/rstudio
+here() starts at /home/rstudio/processing-jira-process-data
 Loading required package: splitstackshape
 Loading required package: boxr
 boxr: see `vignette("boxr")` on how to authorize to your Box account.
@@ -252,7 +252,7 @@ The following object is masked from ‘package:stats’:
 +             sw.raw      = last_nonempty(sw.raw),
 +             other.raw   = last_nonempty(other.raw), .groups = "drop") %>%
 +   mutate(report_year = as.integer(substr(lastday, 1, 4)))
-mutate: new variable 'orig_order' (integer) with 24,488 unique values and 0% NA
+mutate: new variable 'orig_order' (integer) with 24,548 unique values and 0% NA
 group_by: one grouping variable (ticket)
 summarize: now 615 rows and 8 columns, ungrouped
 filter: removed 110 rows (18%), 505 rows remaining
@@ -313,7 +313,7 @@ Checkbox options found: ArcGIS, Dynare, Excel, Fortran, Julia, Mathematica, MATL
 +   mutate(last_ticket = if ("last_ticket" %in% names(sw)) sw$last_ticket else NA_character_,
 +          Status = sw$Status, Journal = sw$Journal)
 mutate: new variable 'software' (character) with 98 unique values and 0% NA
-        new variable 'software_other' (character) with 63 unique values and 0% NA
+        new variable 'software_other' (character) with 64 unique values and 0% NA
 select: dropped one variable (pair)
 mutate: new variable 'last_ticket' (character) with 444 unique values and 85% NA
         new variable 'Status' (character) with 16 unique values and 85% NA
@@ -324,11 +324,11 @@ mutate: new variable 'last_ticket' (character) with 444 unique values and 85% NA
 > not.rec <- software.anon %>%
 +   filter(report_year == as.integer(substr(lastday, 1, 4)), software == "", software_other == "") %>%
 +   select(last_ticket, Status, Journal) %>% arrange(last_ticket)
-filter: removed 2,959 rows (>99%), 2 rows remaining
+filter: removed 2,960 rows (>99%), one row remaining
 select: dropped 3 variables (report_year, software, software_other)
 > write.csv(not.rec, file.path(jiraconf, "software_not_recorded.csv"), row.names = FALSE)
 > message("Current year, software not recorded: ", nrow(not.rec), " (", file.path(jiraconf, "software_not_recorded.csv"), ")")
-Current year, software not recorded: 2 (/home/rstudio/data/confidential/software_not_recorded.csv)
+Current year, software not recorded: 1 (/home/rstudio/processing-jira-process-data/data/confidential/software_not_recorded.csv)
 > 
 > # public file: no identifiers, no journal, no status
 > software.anon <- software.anon %>% select(report_year, software, software_other) %>%
@@ -349,16 +349,16 @@ summarize: now 8 rows and 3 columns, ungrouped
 5        2023         400      397
 6        2024         366      355
 7        2025         412      404
-8        2026         443      441
+8        2026         443      442
 > message("Manuscripts: ", nrow(software.anon),
 +         "; software recorded: ", sum(software.anon$software != "" | software.anon$software_other != ""),
 +         "; with other software: ", sum(software.anon$software_other != ""))
-Manuscripts: 2961; software recorded: 2896; with other software: 165
+Manuscripts: 2961; software recorded: 2897; with other software: 166
 > print(software.anon %>% filter(software_other != "") %>%
 +         separate_rows(software_other, sep = ";") %>% count(software_other, sort = TRUE), n = 50)
-filter: removed 2,796 rows (94%), 165 rows remaining
-count: now 62 rows and 2 columns, ungrouped
-# A tibble: 62 × 2
+filter: removed 2,795 rows (94%), 166 rows remaining
+count: now 63 rows and 2 columns, ungrouped
+# A tibble: 63 × 2
    software_other      n
    <chr>           <int>
  1 LaTeX              25
@@ -371,8 +371,8 @@ count: now 62 rows and 2 columns, ungrouped
  8 Gurobi              6
  9 Docker              5
 10 GAUSS               5
-11 z-Tree              5
-12 Knitro              4
+11 Knitro              5
+12 z-Tree              5
 13 Perl                4
 14 SLURM               4
 15 CPLEX               3
@@ -411,13 +411,13 @@ count: now 62 rows and 2 columns, ungrouped
 48 OpenMP              1
 49 OriginPro           1
 50 Ox                  1
-# ℹ 12 more rows
+# ℹ 13 more rows
 > 
 > saveRDS(software.anon, software.anon.rds)
 > write.csv(software.anon, software.anon.csv, row.names = FALSE)
 > message("sha256 (R object): ", digest::digest(readRDS(software.anon.rds), algo = "sha256"))
-sha256 (R object): f24fc6b0675e245776c4227b062dadd41d259911e5ef20dd852384bdc2dbe620
+sha256 (R object): 9605f329d6bacd4592ce3acce65312dba2fe0722a1cf70f34469f5f1c2460fe6
 > 
 > proc.time()
    user  system elapsed 
-  3.141   0.097   1.683 
+  2.241   0.063   1.310 

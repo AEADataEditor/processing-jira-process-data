@@ -8,7 +8,7 @@ download_raw <- TRUE
 
 ## This pins the date of the to-be-processed file
 
-extractday <- "2026-12-09"
+extractday <- "2026-12-11"
 
 ## These define the start (and end) dates for processing of data
 firstday <- "2025-12-01"

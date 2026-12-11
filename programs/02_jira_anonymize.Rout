@@ -33,7 +33,7 @@ Type 'q()' to quit R.
 
 > download_raw <- TRUE
 
-> extractday <- "2026-12-09"
+> extractday <- "2026-12-11"
 
 > firstday <- "2025-12-01"
 
@@ -154,7 +154,7 @@ Loading required package: tidyr
 Loading required package: knitr
 Loading required package: readr
 Loading required package: here
-here() starts at /home/rstudio
+here() starts at /home/rstudio/processing-jira-process-data
 Loading required package: splitstackshape
 Loading required package: boxr
 boxr: see `vignette("boxr")` on how to authorize to your Box account.
@@ -386,21 +386,21 @@ filter: no rows removed
 filter: no rows removed
 select: dropped one variable (Key.1)
 mutate: new variable 'date_created' (Date) with 204 unique values and 0% NA
-        new variable 'date_asof' (Date) with 350 unique values and 0% NA
+        new variable 'date_asof' (Date) with 352 unique values and 0% NA
 filter: no rows removed
 filter: no rows removed
 group_by: one grouping variable (ticket)
-slice (grouped): removed 25,000 rows (98%), 631 rows remaining (removed 0 groups, 631 groups remaining)
+slice (grouped): removed 25,060 rows (98%), 631 rows remaining (removed 0 groups, 631 groups remaining)
 ungroup: no grouping variables remain
 filter: removed all rows (100%)
 distinct: no rows removed
 Tickets excluded from report (Exclude from report = Yes): 0
 anti_join: added no columns
-           > rows only in x         25,631
+           > rows only in x         25,691
            > rows only in excluded (     0)
            > matched rows          (     0)
            >                       ========
-           > rows total             25,631
+           > rows total             25,691
 filter: removed all rows (100%)
 select: dropped 48 variables (RepositoryDOI, DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, …)
 mutate: no changes
@@ -408,22 +408,22 @@ select: dropped one variable (Sub.tasks)
 distinct: no rows removed
 Joining with `by = join_by(ticket)`
 anti_join: added no columns
-           > rows only in x             25,631
+           > rows only in x             25,691
            > rows only in placeholders (     0)
            > matched rows              (     0)
            >                           ========
-           > rows total                 25,631
+           > rows total                 25,691
 select: dropped 50 variables (RepositoryDOI, DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, …)
-filter: removed 1,143 rows (4%), 24,488 rows remaining
-distinct: removed 23,928 rows (98%), 560 rows remaining
+filter: removed 1,143 rows (4%), 24,548 rows remaining
+distinct: removed 23,988 rows (98%), 560 rows remaining
 mutate: new variable 'rand' (double) with 560 unique values and 0% NA
 mutate: new variable 'mc_number_anon' (integer) with 560 unique values and 0% NA
 select: dropped one variable (rand)
 select: dropped 50 variables (RepositoryDOI, DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, …)
-filter: removed 10,410 rows (41%), 15,221 rows remaining
+filter: removed 10,411 rows (41%), 15,280 rows remaining
 filter: no rows removed
-filter: removed 1,186 rows (8%), 14,035 rows remaining
-distinct: removed 13,969 rows (>99%), 66 rows remaining
+filter: removed 1,188 rows (8%), 14,092 rows remaining
+distinct: removed 14,026 rows (>99%), 66 rows remaining
 mutate: new variable 'rand' (double) with 66 unique values and 0% NA
 mutate: new variable 'assignee_anon' (integer) with 66 unique values and 0% NA
 select: dropped one variable (rand)
@@ -442,46 +442,46 @@ select: dropped one variable (label)
 left_join: added one column (mc_number_anon)
            > rows only in x                  1,143
            > rows only in jira.manuscripts (     0)
-           > matched rows                   24,488
+           > matched rows                   24,548
            >                               ========
-           > rows total                     25,631
+           > rows total                     25,691
 left_join: added one column (assignee_anon)
-           > rows only in x               11,596
+           > rows only in x               11,599
            > rows only in jira.assignees (     0)
-           > matched rows                 14,035
+           > matched rows                 14,092
            >                             ========
-           > rows total                   25,631
+           > rows total                   25,691
 rename: renamed one variable (reason.failure)
 rename: renamed one variable (external)
 rename: renamed one variable (subtask)
-mutate: new variable 'date_resolved' (Date) with 233 unique values and 5% NA
+mutate: new variable 'date_resolved' (Date) with 234 unique values and 5% NA
 mutate: new variable 'received' (character) with 2 unique values and 0% NA
 mutate: new variable 'has_subtask' (character) with 2 unique values and 0% NA
 rename: renamed one variable (External.party.name.conf)
-filter: removed 5,498 rows (21%), 20,133 rows remaining
+filter: removed 5,481 rows (21%), 20,210 rows remaining
 select: dropped 54 variables (RepositoryDOI, DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, …)
-mutate: changed 33,339 values (62%) of 'subtask' (0 new NAs)
+mutate: changed 33,498 values (62%) of 'subtask' (0 new NAs)
 select: dropped one variable (subtask)
-distinct: removed 52,324 rows (98%), 1,148 rows remaining
-filter: removed 25,570 rows (>99%), 61 rows remaining
+distinct: removed 52,555 rows (98%), 1,153 rows remaining
+filter: removed 25,630 rows (>99%), 61 rows remaining
 distinct: removed 51 rows (84%), 10 rows remaining
 Tickets without MC number kept (Update / Contact only): 10
-filter: removed 1,027 rows (4%), 24,604 rows remaining
+filter: removed 1,027 rows (4%), 24,664 rows remaining
 Joining with `by = join_by(ticket)`
 anti_join: added no columns
-           > rows only in x                  24,604
-           > rows only in jira.conf.subtask ( 1,148)
+           > rows only in x                  24,664
+           > rows only in jira.conf.subtask ( 1,153)
            > matched rows                   (     0)
            >                                ========
-           > rows total                      24,604
+           > rows total                      24,664
 select: dropped 17 variables (JournalIssueMonth, JournalIssueYear, External.party.name.conf, Candidate.for.Best.Package, DatasetsIncluded, …)
-filter: removed 1,143 rows (4%), 24,488 rows remaining
+filter: removed 1,143 rows (4%), 24,548 rows remaining
 anti_join: added no columns
-           > rows only in x                  24,488
-           > rows only in jira.conf.subtask ( 1,148)
+           > rows only in x                  24,548
+           > rows only in jira.conf.subtask ( 1,153)
            > matched rows                   (     0)
            >                                ========
-           > rows total                      24,488
+           > rows total                      24,548
 select: dropped 47 variables (RepositoryDOI, DataAccessReplicationTeam, Resolution, Agreement.signed, JournalIssueMonth, …)
 =============================================
 Saving anonymized and confidential JIRA data.
@@ -491,7 +491,7 @@ Reading back in anonymized JIRA data for checking.
 ── Data Summary ────────────────────────
                            Values   
 Name                       jira.anon
-Number of rows             24604    
+Number of rows             24664    
 Number of columns          34       
 _______________________             
 Column type frequency:              
@@ -533,57 +533,57 @@ Group variables            None
 28 Update.type                                                    0
 29 Linked.Issues                                                  0
    complete_rate min max empty n_unique whitespace
- 1             1   0 167 21315       11          0
- 2             1  28  28     0    23981          0
+ 1             1   0 167 21356       11          0
+ 2             1  28  28     0    24041          0
  3             1   3 270     0      369          0
- 4             1   0  35 16844       62          0
- 5             1   0 141 21415       11          0
- 6             1   0  62 24457        3          0
- 7             1   0   3 24528        2          0
- 8             1   0   3 21155        4          0
- 9             1   0   3 21821        4          0
-10             1   0 172 23932       11          0
-11             1   0 379  8354       52          0
-12             1   0  21 21951        7          0
+ 4             1   0  35 16872       62          0
+ 5             1   0 141 21462       11          0
+ 6             1   0  62 24517        3          0
+ 7             1   0   3 24588        2          0
+ 8             1   0   3 21199        4          0
+ 9             1   0   3 21869        4          0
+10             1   0 172 23992       11          0
+11             1   0 379  8358       52          0
+12             1   0  21 21999        7          0
 13             1   0  22     2        6          0
-14             1   0  23 23861       25          0
+14             1   0  23 23914       25          0
 15             1   0  21  1565       12          0
-16             1   0   3 17353        4          0
-17             1   0  19 24331        4          0
-18             1   0  37 17922        6          0
+16             1   0   3 17378        4          0
+17             1   0  19 24388        4          0
+18             1   0  37 17956        6          0
 19             1   0  12  2265        8          0
-20             1   0  51 24511        3          0
-21             1   0 179 18797       24          0
-22             1   0 399 17704      151          0
+20             1   0  51 24571        3          0
+21             1   0 179 18828       24          0
+22             1   0 399 17737      151          0
 23             1   2   3     0        2          0
-24             1   0  21 14705       10          0
-25             1   0  94 24486       11          0
+24             1   0  21 14729       10          0
+25             1   0  94 24546       11          0
 26             1   4  31     0       20          0
 27             1  11  12     0      619          0
-28             1   0  59 24232        5          0
-29             1   0  97 16658      190          0
+28             1   0  59 24292        5          0
+29             1   0  97 16683      190          0
 
 ── Variable type: Date ─────────────────────────────────────────────────────────
   skim_variable n_missing complete_rate min        max        median    
-1 date_asof             0         1     2025-12-04 2026-12-09 2026-06-19
-2 date_created          0         1     2025-12-04 2026-11-25 2026-05-08
-3 date_resolved      1198         0.951 2025-12-09 2026-12-08 2026-06-10
+1 date_asof             0         1     2025-12-04 2026-12-11 2026-06-19
+2 date_created          0         1     2025-12-04 2026-11-25 2026-05-11
+3 date_resolved      1158         0.953 2025-12-09 2026-12-11 2026-06-10
   n_unique
-1      350
+1      352
 2      200
-3      231
+3      232
 
 ── Variable type: numeric ──────────────────────────────────────────────────────
   skim_variable  n_missing complete_rate  mean    sd p0 p25 p50 p75 p100 hist 
-1 assignee_anon      10603         0.569  30.5  19.7  1  16  27  47   66 ▇▇▆▃▆
+1 assignee_anon      10606         0.570  30.5  19.7  1  15  27  47   66 ▇▇▆▃▆
 2 mc_number_anon       116         0.995 284.  164.   1 138 287 427  560 ▇▇▇▇▇
 =============================================
 Warning message:
 If you need to edit the names to be included,
-edit the file /home/rstudio/data/temp/jira_conf_names.csv
-save it in /home/rstudio/data/metadata as "description_anon.csv", then run again. 
+edit the file /home/rstudio/processing-jira-process-data/data/temp/jira_conf_names.csv
+save it in /home/rstudio/processing-jira-process-data/data/metadata as "description_anon.csv", then run again. 
 > 
 > 
 > proc.time()
    user  system elapsed 
-  4.544   0.152   3.182 
+  3.525   0.148   2.642 

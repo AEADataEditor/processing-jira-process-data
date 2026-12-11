@@ -30,7 +30,7 @@ Type 'q()' to quit R.
 
 > download_raw <- TRUE
 
-> extractday <- "2026-12-09"
+> extractday <- "2026-12-11"
 
 > firstday <- "2025-12-01"
 
@@ -149,7 +149,7 @@ Loading required package: tidyr
 Loading required package: knitr
 Loading required package: readr
 Loading required package: here
-here() starts at /home/rstudio
+here() starts at /home/rstudio/processing-jira-process-data
 Loading required package: splitstackshape
 Loading required package: boxr
 boxr: see `vignette("boxr")` on how to authorize to your Box account.
@@ -196,7 +196,7 @@ The following object is masked from ‘package:stats’:
 > repo.conf.plus <- readRDS(jira.conf.plus.rds) %>%
 +   filter(Status == "Done" & RepositoryDOI != "") %>%
 +   select(RepositoryDOI,ticket,Status,As.Of.Date)
-filter: removed 24,038 rows (98%), 566 rows remaining
+filter: removed 24,098 rows (98%), 566 rows remaining
 select: dropped 35 variables (Agreement.signed, assignee_anon, Changed.Fields, Computing.Environment, DataAccessReplicationTeam, …)
 >   
 > repo.distinct <- repo.conf.plus %>%
@@ -302,8 +302,8 @@ summarize: now 2 rows and 2 columns, ungrouped
 +                                 prefix == "10.7910"                          ~ "Harvard Dataverse",
 +                                 doi != ""                                    ~ "Other",
 +                                 TRUE                                         ~ "Not recorded"))
-filter: removed 116 rows (<1%), 24,488 rows remaining
-mutate: new variable 'orig_order' (integer) with 24,488 unique values and 0% NA
+filter: removed 116 rows (<1%), 24,548 rows remaining
+mutate: new variable 'orig_order' (integer) with 24,548 unique values and 0% NA
 group_by: one grouping variable (ticket)
 summarize: now 615 rows and 9 columns, ungrouped
 filter: removed 26 rows (4%), 589 rows remaining
@@ -343,4 +343,4 @@ sha256 (R object): 062cff5842f722e1d4d13c357d72dc9af4aff591f027a928ea587bd2e135d
 > 
 > proc.time()
    user  system elapsed 
-  2.954   0.092   1.448 
+  2.083   0.078   1.110 
